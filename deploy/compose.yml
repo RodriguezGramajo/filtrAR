@@ -1,0 +1,30 @@
+# Servidor de filtrAR. nginx publica el puerto 3040; el código y las fichas llegan por rsync.
+services:
+  filtrar:
+    image: node:26-slim
+    restart: unless-stopped
+    user: node
+    # Sale cuando rsync cambia el código (o si el servidor se cae) y Docker lo levanta de nuevo.
+    # Las fichas no necesitan reinicio.
+    command:
+      - node
+      - -e
+      - |
+        let espera
+        require('node:fs').watch('/app/server', { recursive: true }, () => {
+          clearTimeout(espera)
+          espera = setTimeout(() => process.exit(0), 2000)
+        })
+        import('/app/server/entry.mjs')
+    environment:
+      HOST: 0.0.0.0
+      PORT: 4321
+      FICHAS_DIR: /fichas
+    volumes:
+      - /srv/filtrar/app:/app:ro
+      - /srv/filtrar/fichas:/fichas:ro
+    ports:
+      - 127.0.0.1:3040:4321
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

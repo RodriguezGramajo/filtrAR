@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro'
+import { brechas, estados, fecha } from '../../datos'
+
+const brecha = (await brechas()).find((b) => b.id === Astro.params.id)
+if (!brecha) return new Response('No existe esa ficha.', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } })
+const b = brecha.data
+---
+
+<Base titulo={`${b.organizacion}: ${b.titulo}`} descripcion={`${estados[b.estado].nombre}. ${b.titulo}.`}>
+  <article>
+    <p><span class:list={['etiqueta', b.estado]}>{estados[b.estado].nombre}</span></p>
+    <h1>{b.organizacion}</h1>
+    <p>{b.titulo}</p>
+    {b.estado === 'no-verificada' && (
+      <p class="aviso no-verificada"><strong>Esto no está comprobado.</strong> {estados[b.estado].ayuda}</p>
+    )}
+    <p class="meta"><time datetime={b.fecha}>{fecha(b.fecha)}</time> · Riesgo {b.riesgo.toLowerCase()}</p>
+    <h2>Qué pasó</h2>
+    {brecha.body.split(/\n\s*\n/).map((parrafo) => <p>{parrafo}</p>)}
+    <h2>Datos afectados</h2>
+    <p>{b.datos}</p>
+    <h2>Respuesta</h2>
+    <p>{b.respuesta}</p>
+    <h2>Fuentes</h2>
+    <ul>
+      {b.fuentes.map((f) => <li><a href={f.url} rel="noopener noreferrer">{f.titulo}</a></li>)}
+    </ul>
+  </article>
+</Base>
+
+<style>
+  .aviso { border: 2px dashed currentColor; border-radius: 0.4rem; padding: 0.75rem 1rem; }
+</style>

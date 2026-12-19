@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro'
+import { brechas, estados, fecha, riesgos } from '../datos'
+
+const lista = await brechas()
+const anios = [...new Set(lista.map((b) => b.data.fecha.slice(0, 4)))]
+---
+
+<Base titulo="Brechas de datos en Argentina" descripcion="Registro público de brechas de seguridad y filtraciones de datos personales en Argentina, con fuentes.">
+  <h1>Brechas de datos personales en Argentina</h1>
+  <p>
+    Cada ficha indica qué datos se expusieron, qué dijo la organización y de dónde sale la información.
+    Las que dicen <span class="etiqueta no-verificada">No verificada</span> son afirmaciones sin comprobar.
+  </p>
+
+  <form id="filtros" role="search">
+    <label>Buscar <input type="search" name="q" placeholder="Organización o dato (ej.: DNI)" /></label>
+    <label>Año
+      <select name="anio">
+        <option value="">Todos</option>
+        {anios.map((a) => <option value={a}>{a}</option>)}
+      </select>
+    </label>
+    <label>Riesgo
+      <select name="riesgo">
+        <option value="">Todos</option>
+        {riesgos.map((r) => <option value={r}>{r}</option>)}
+      </select>
+    </label>
+    <label>Estado
+      <select name="estado">
+        <option value="">Todos</option>
+        {Object.entries(estados).map(([id, e]) => <option value={id}>{e.nombre}</option>)}
+      </select>
+    </label>
+  </form>
+  <p class="meta" id="cuenta" aria-live="polite">{lista.length} casos</p>
+
+  <ul class="lista">
+    {lista.map(({ id, data: b }) => (
+      <li data-anio={b.fecha.slice(0, 4)} data-riesgo={b.riesgo} data-estado={b.estado} data-texto={`${b.organizacion} ${b.titulo} ${b.datos}`}>
+        <span class:list={['etiqueta', b.estado]}>{estados[b.estado].nombre}</span>
+        <h2><a href={`/brecha/${id}/`}>{b.organizacion}</a></h2>
+        <p>{b.titulo}</p>
+        <p class="meta"><time datetime={b.fecha}>{fecha(b.fecha)}</time> · Riesgo {b.riesgo.toLowerCase()}</p>
+      </li>
+    ))}
+  </ul>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#filtros')!
+  const filas = [...document.querySelectorAll<HTMLLIElement>('.lista li')]
+  const cuenta = document.querySelector('#cuenta')!
+  const normalizar = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+
+  function filtrar() {
+    const f = Object.fromEntries(new FormData(form)) as Record<string, string>
+    const q = normalizar(f.q)
+    let visibles = 0
+    for (const li of filas) {
+      const d = li.dataset
+      li.hidden = !(
+        normalizar(d.texto!).includes(q) &&
+        (!f.anio || d.anio === f.anio) &&
+        (!f.riesgo || d.riesgo === f.riesgo) &&
+        (!f.estado || d.estado === f.estado)
+      )
+      if (!li.hidden) visibles++
+    }
+    cuenta.textContent = visibles ? `${visibles} ${visibles === 1 ? 'caso' : 'casos'}` : 'Ningún caso coincide con la búsqueda.'
+  }
+
+  form.addEventListener('input', filtrar)
+  form.addEventListener('submit', (e) => e.preventDefault())
+  filtrar() // el navegador puede restaurar los valores al volver atrás
+</script>
+
+<style>
+  form { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  label { display: grid; font-size: 0.8rem; color: var(--suave); }
+  label:first-child { flex: 1 1 14rem; }
+  input, select { font: inherit; font-size: 1rem; padding: 0.35rem; }
+  .lista { list-style: none; padding: 0; }
+  .lista li { border-top: 1px solid var(--linea); padding: 1rem 0; }
+  .lista h2 { margin: 0.4rem 0 0; font-size: 1.25rem; }
+  .lista p { margin: 0.25rem 0 0; }
+</style>

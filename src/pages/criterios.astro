@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro'
+import { estados } from '../datos'
+---
+
+<Base titulo="Criterios" descripcion="Cómo clasificamos las brechas de datos: estado de verificación y nivel de riesgo.">
+  <h1>Criterios</h1>
+
+  <h2>Estado de cada caso</h2>
+  <dl>
+    {Object.entries(estados).map(([id, e]) => (
+      <>
+        <dt><span class:list={['etiqueta', id]}>{e.nombre}</span></dt>
+        <dd>{e.ayuda}</dd>
+      </>
+    ))}
+  </dl>
+  <p>
+    Que un caso figure como no verificado no significa que la organización haya sufrido una brecha. Si
+    la organización lo niega, lo decimos en la ficha.
+  </p>
+
+  <h2>Riesgo</h2>
+  <p>Es una orientación editorial sobre el posible daño a una persona, no una valoración oficial. En los casos no verificados se estima sobre lo que se afirma.</p>
+  <ul>
+    <li><strong>Muy alto:</strong> datos de salud o de tarjetas de pago.</li>
+    <li><strong>Alto:</strong> documentos de identidad, datos bancarios, fiscales o claves.</li>
+    <li><strong>Medio:</strong> datos de contacto o de perfil.</li>
+    <li><strong>Bajo:</strong> solo la dirección de correo electrónico.</li>
+  </ul>
+
+  <h2>Qué no publicamos</h2>
+  <p>No publicamos datos filtrados, muestras, enlaces a foros ni nombres de personas afectadas.</p>
+
+  <h2>Fecha y cobertura</h2>
+  <p>La fecha es la del aviso o publicación citada, no necesariamente la del incidente. El registro es parcial: que una organización no figure no significa que nunca haya tenido una brecha.</p>
+
+  <h2 id="correcciones">Correcciones</h2>
+  <p>
+    Si una ficha tiene un error, o representás a una organización y querés responder,
+    <a href="https://github.com/RodriguezGramajo/filtrAR/issues">abrí un issue en GitHub</a> con la fuente. Los issues son públicos:
+    no incluyas datos personales ni datos filtrados. Si preferís escribir en privado, mandá un correo a
+    <a href="mailto:filtrar@dublingroup.com.ar">filtrar@dublingroup.com.ar</a>, también sin datos filtrados.
+  </p>
+</Base>

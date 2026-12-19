@@ -1,0 +1,92 @@
+---
+interface Props {
+  titulo: string
+  descripcion: string
+}
+const { titulo, descripcion } = Astro.props
+---
+
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={descripcion} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>{titulo} · filtrAR</title>
+  </head>
+  <body>
+    <header>
+      <a class="marca" href="/">filtr<span>AR</span></a>
+      <nav>
+        <a href="/">Registro</a>
+        <a href="/criterios/">Criterios</a>
+        <a href="/datos/registro.json">JSON</a>
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer>
+      Registro independiente y parcial. No es un sitio oficial. No publicamos datos filtrados ni enlaces a ellos.
+      <p>Contacto: <a href="mailto:filtrar@dublingroup.com.ar">filtrar@dublingroup.com.ar</a></p>
+      <p>Apoya el desarrollo</p>
+      <a href="https://cafecito.app/rodriguezgramajo" rel="noopener" target="_blank">
+        <img
+          srcset="https://cdn.cafecito.app/imgs/buttons/button_5.png 1x, https://cdn.cafecito.app/imgs/buttons/button_5_2x.png 2x, https://cdn.cafecito.app/imgs/buttons/button_5_3.75x.png 3.75x"
+          src="https://cdn.cafecito.app/imgs/buttons/button_5.png"
+          alt="Invitame un café en cafecito.app"
+          width="192"
+          height="40"
+        />
+      </a>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --fondo: light-dark(#f7f6f2, #14161a);
+    --texto: light-dark(#1b1d21, #e8e6e1);
+    --suave: light-dark(#5c6068, #a2a6ae);
+    --linea: light-dark(#d9d6ce, #30343b);
+    --acento: light-dark(#1f5f99, #7ab8ee);
+    --ok: light-dark(#9b1c1c, #ff9b92);
+    --duda: light-dark(#7a5200, #f0c261);
+    color-scheme: light dark;
+  }
+  body {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 1rem 1.25rem 3rem;
+    background: var(--fondo);
+    color: var(--texto);
+    font: 1rem/1.55 system-ui, sans-serif;
+  }
+  a { color: var(--acento); }
+  h1, h2 { font-family: Georgia, serif; line-height: 1.2; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    border-bottom: 2px solid var(--texto);
+    padding-bottom: 0.5rem;
+  }
+  .marca { font: 700 1.6rem Georgia, serif; color: var(--texto); text-decoration: none; }
+  .marca span { color: var(--acento); }
+  nav { display: flex; gap: 1rem; }
+  footer { margin-top: 3rem; border-top: 1px solid var(--linea); padding-top: 1rem; color: var(--suave); font-size: 0.875rem; }
+  .etiqueta {
+    display: inline-block;
+    border: 1px solid currentColor;
+    border-radius: 0.25rem;
+    padding: 0 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  .confirmada { color: var(--ok); }
+  .prensa { color: var(--acento); }
+  .no-verificada { color: var(--duda); border-style: dashed; }
+  .meta { color: var(--suave); font-size: 0.875rem; }
+</style>
